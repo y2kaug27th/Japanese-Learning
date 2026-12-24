@@ -51,7 +51,7 @@ export function Home() {
     <div className="areas">{(Object.keys(AREAS) as Area[]).map((k) => {
       const all = topicsIn(k)
       return <Link key={k} to={'/topics/' + k}><strong>{AREAS[k].name}</strong><span className="muted small">{AREAS[k].desc}</span><br />
-        <span className="small num">{all.length} 個主題，已寫 {all.filter((t) => t.written).length} 個</span></Link>
+        <span className="small num">{all.length} 個主題</span></Link>
     })}</div>
     {visits && (visits.length ? <div className="cols"><section><h2>最近看過</h2>{list(visits.slice(0, 4))}</section>
       {old.length > 0 && <section><h2>很久沒看</h2>{list(old)}</section>}</div>

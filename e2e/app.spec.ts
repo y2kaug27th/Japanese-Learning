@@ -150,3 +150,24 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 860]] as const
     expect(small, p).toEqual([])
   }
 })
+
+test('主題：選級別後各區數量跟著變，切換分區保留級別', async ({ page }) => {
+  await page.goto('/#/topics/G')
+  const nav = page.getByRole('navigation', { name: '主題分類' })
+  const counts = () => nav.locator('a .num').allTextContents()
+  const all = await counts()
+  expect(all.map(Number).reduce((a, b) => a + b)).toBe(241)
+  for (const lv of ['N5', 'N4', 'N3']) {
+    const button = page.getByRole('button', { name: lv, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    const now = await counts()
+    expect(now).not.toEqual(all)
+    for (let i = 0; i < 4; i++) {
+      await nav.getByRole('link').nth(i).click()
+      await expect(nav.getByRole('link').nth(i)).toHaveAttribute('aria-current', 'page')
+      await expect(page).toHaveURL(new RegExp('level=' + lv))
+      await expect(page.locator('.rows > li')).toHaveCount(+now[i])
+    }
+  }
+})
