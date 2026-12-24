@@ -1,0 +1,8 @@
+services:
+  japanese-wiki:
+    build: .
+    image: japanese-wiki:latest
+    container_name: japanese-wiki
+    restart: unless-stopped
+    ports:
+      - "8080:8080"

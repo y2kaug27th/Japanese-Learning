@@ -1,0 +1,37 @@
+/* 顏色與字型：元件只使用語意名稱（--bg-*、--text-* 等） */
+:root{
+  --neutral-0:oklch(1 0 0);--neutral-50:oklch(.975 .004 165);--neutral-100:oklch(.945 .006 165);--neutral-200:oklch(.885 .009 165);
+  --neutral-500:oklch(.6 .015 165);--neutral-600:oklch(.47 .015 165);--neutral-900:oklch(.23 .015 165);
+  --green-100:oklch(.93 .07 155);--green-200:oklch(.87 .11 155);--green-700:oklch(.45 .1 160);--green-800:oklch(.38 .085 160);
+  --red-700:oklch(.5 .18 27);
+  --bg-page:var(--neutral-50);--bg-surface:var(--neutral-0);--bg-sunken:var(--neutral-100);
+  --text-primary:var(--neutral-900);--text-secondary:var(--neutral-600);
+  --border-divider:var(--neutral-200);--border-control:var(--neutral-500);
+  --accent-solid:var(--green-700);--accent-solid-hover:var(--green-800);--accent-text:var(--green-700);--on-accent:var(--neutral-0);
+  --mark-bg:var(--green-200);--cover-bg:var(--green-100);
+  --danger-solid:var(--red-700);--danger-text:var(--red-700);--on-danger:var(--neutral-0);
+  --shadow-raised:0 1px 2px oklch(0 0 0/.06),0 4px 12px oklch(0 0 0/.05);
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --ja:"Klee One","UD Digi Kyokasho N","YuKyokasho","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",sans-serif;
+  --header:4rem;--tabs:0rem;
+}
+:root[data-theme=dark]{
+  --bg-page:oklch(.19 .01 165);--bg-surface:oklch(.235 .012 165);--bg-sunken:oklch(.28 .014 165);
+  --text-primary:oklch(.94 .006 165);--text-secondary:oklch(.75 .012 165);
+  --border-divider:oklch(.33 .014 165);--border-control:oklch(.6 .015 165);
+  --accent-solid:oklch(.78 .11 160);--accent-solid-hover:oklch(.84 .1 160);--accent-text:oklch(.8 .11 160);--on-accent:oklch(.2 .03 160);
+  --mark-bg:oklch(.42 .085 158);--cover-bg:oklch(.34 .055 158);
+  --danger-solid:oklch(.74 .13 27);--danger-text:oklch(.77 .12 27);--on-danger:oklch(.2 .04 27);
+  --shadow-raised:0 0 0 1px oklch(1 0 0/.06);
+  color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg-page:oklch(.19 .01 165);--bg-surface:oklch(.235 .012 165);--bg-sunken:oklch(.28 .014 165);
+  --text-primary:oklch(.94 .006 165);--text-secondary:oklch(.75 .012 165);
+  --border-divider:oklch(.33 .014 165);--border-control:oklch(.6 .015 165);
+  --accent-solid:oklch(.78 .11 160);--accent-solid-hover:oklch(.84 .1 160);--accent-text:oklch(.8 .11 160);--on-accent:oklch(.2 .03 160);
+  --mark-bg:oklch(.42 .085 158);--cover-bg:oklch(.34 .055 158);
+  --danger-solid:oklch(.74 .13 27);--danger-text:oklch(.77 .12 27);--on-danger:oklch(.2 .04 27);
+  --shadow-raised:0 0 0 1px oklch(1 0 0/.06);
+  color-scheme:dark;
+}}

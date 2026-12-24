@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日文百科（設計稿）</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap">
+<style>
+:root{
+  --neutral-0:oklch(1 0 0);--neutral-50:oklch(.975 .004 165);--neutral-100:oklch(.945 .006 165);--neutral-200:oklch(.885 .009 165);
+  --neutral-500:oklch(.6 .015 165);--neutral-600:oklch(.47 .015 165);--neutral-900:oklch(.23 .015 165);
+  --green-100:oklch(.93 .07 155);--green-200:oklch(.87 .11 155);--green-700:oklch(.45 .1 160);--green-800:oklch(.38 .085 160);
+  --red-700:oklch(.5 .18 27);
+  --bg-page:var(--neutral-50);--bg-surface:var(--neutral-0);--bg-sunken:var(--neutral-100);
+  --text-primary:var(--neutral-900);--text-secondary:var(--neutral-600);
+  --border-divider:var(--neutral-200);--border-control:var(--neutral-500);
+  --accent-solid:var(--green-700);--accent-solid-hover:var(--green-800);--accent-text:var(--green-700);--on-accent:var(--neutral-0);
+  --mark-bg:var(--green-200);--cover-bg:var(--green-100);
+  --danger-solid:var(--red-700);--danger-text:var(--red-700);--on-danger:var(--neutral-0);
+  --shadow-raised:0 1px 2px oklch(0 0 0/.06),0 4px 12px oklch(0 0 0/.05);
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --ja:"Klee One","UD Digi Kyokasho N","YuKyokasho","BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic Medium","Yu Gothic",sans-serif;
+  --header:4rem;--tabs:0rem;
+}
+[data-theme=dark]{
+  --bg-page:oklch(.19 .01 165);--bg-surface:oklch(.235 .012 165);--bg-sunken:oklch(.28 .014 165);
+  --text-primary:oklch(.94 .006 165);--text-secondary:oklch(.75 .012 165);
+  --border-divider:oklch(.33 .014 165);--border-control:oklch(.6 .015 165);
+  --accent-solid:oklch(.78 .11 160);--accent-solid-hover:oklch(.84 .1 160);--accent-text:oklch(.8 .11 160);--on-accent:oklch(.2 .03 160);
+  --mark-bg:oklch(.42 .085 158);--cover-bg:oklch(.34 .055 158);
+  --danger-solid:oklch(.74 .13 27);--danger-text:oklch(.77 .12 27);--on-danger:oklch(.2 .04 27);
+  --shadow-raised:0 0 0 1px oklch(1 0 0/.06);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-gutter:stable;scroll-padding-block:calc(var(--header) + 1rem) calc(var(--tabs) + 1rem);-webkit-text-size-adjust:100%}
+body{font:400 1rem/1.6 var(--ui);color:var(--text-primary);background:var(--bg-page);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-wrap:break-word}
+[lang=ja]{font-family:var(--ja)}
+h1,h2,h3{line-height:1.3;text-wrap:balance}h1{font-size:1.75rem;letter-spacing:-.01em}h2{font-size:1.25rem}h3{font-size:1.0625rem}
+h1:focus,main:focus,section:focus,#ans:focus,p[tabindex]:focus{outline:none}
+p{text-wrap:pretty}ul,ol{padding:0;list-style:none}
+a{color:var(--accent-text);text-underline-offset:.2em;text-decoration-thickness:from-font}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;inset-block-start:.5rem;inset-inline-start:.5rem;z-index:20;padding:.5rem 1rem;background:var(--bg-surface);border-radius:.5rem;translate:0 -200%}
+.skip:focus{translate:0 0}
+svg.i{inline-size:1.25rem;block-size:1.25rem;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-secondary)}.small{font-size:.875rem}
+
+/* chrome */
+.draft{background:var(--text-primary);color:var(--bg-page);font-size:.8125rem;padding:.375rem 1rem;display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center}
+.draft a,.draft button{color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:.2em;padding:.25rem 0;min-block-size:1.75rem}
+.draft :focus-visible{outline-color:currentColor}
+header.app{position:sticky;inset-block-start:0;z-index:10;background:var(--bg-surface);border-block-end:1px solid var(--border-divider)}
+.bar{max-inline-size:72rem;margin-inline:auto;padding-inline:1rem;min-block-size:var(--header);display:flex;align-items:center;gap:1.5rem}
+.brand{font-weight:700;font-size:1.125rem;color:inherit;text-decoration:none;white-space:nowrap}
+.brand span{background:linear-gradient(transparent 58%,var(--mark-bg) 58%)}
+nav.main{display:flex;gap:.25rem}
+nav.main a{display:flex;align-items:center;gap:.375rem;min-block-size:2.75rem;padding-inline:.75rem;color:var(--text-secondary);text-decoration:none;border-block-end:3px solid transparent;white-space:nowrap}
+nav.main a[aria-current]{color:var(--text-primary);font-weight:700;border-color:var(--accent-text)}
+nav.main svg{display:none}
+.search{margin-inline-start:auto;flex:0 1 20rem;min-inline-size:0;position:relative}
+.search svg{position:absolute;inset-inline-start:.75rem;inset-block-start:.75rem;pointer-events:none;color:var(--text-secondary)}
+input[type=search]{inline-size:100%;min-block-size:2.75rem;padding-inline:2.5rem .75rem;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface);font-size:1rem}
+main{max-inline-size:72rem;margin-inline:auto;padding:2rem 1rem calc(4rem + var(--tabs))}
+
+input::placeholder{color:var(--text-secondary);opacity:1}
+.tap{display:inline-flex;align-items:center;min-block-size:2.75rem;min-inline-size:2.75rem}
+.jump{display:none}.jump select{inline-size:100%;min-block-size:2.75rem;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface);padding-inline:.75rem}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-block-size:2.75rem;padding:.5rem 1rem;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface);color:var(--text-primary);text-decoration:none;font-weight:700;transition:scale 150ms ease-out,background-color 150ms ease-out}
+.btn.primary{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--on-accent)}
+.btn.danger{background:var(--danger-solid);border-color:var(--danger-solid);color:var(--on-danger)}
+.btn:not(:disabled):active{scale:.96}
+@media(hover:hover){.btn:hover{background:var(--bg-sunken)}.btn.primary:hover{background:var(--accent-solid-hover)}.btn.danger:hover{background:var(--danger-solid)}.row:hover{background:var(--bg-sunken)}}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;border:0;padding:0}
+.seg button{min-block-size:2.75rem;min-inline-size:2.75rem;padding-inline:.875rem;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface)}
+.seg button[aria-pressed=true]{background:var(--text-primary);color:var(--bg-page);border-color:var(--text-primary);font-weight:700}
+.switch{display:inline-flex;align-items:center;gap:.5rem;min-block-size:2.75rem;cursor:pointer}
+.switch input{inline-size:1.25rem;block-size:1.25rem;accent-color:var(--accent-solid);flex-shrink:0}
+.lv{font-size:.8125rem;color:var(--text-secondary);white-space:nowrap}
+
+/* home */
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:center;background:var(--bg-surface);border:1px solid transparent;border-radius:.75rem;padding:1.5rem;box-shadow:var(--shadow-raised);margin-block:1.5rem 3rem}
+.today .big{font-size:1.5rem;font-weight:700;line-height:1.3}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:3rem 2.5rem}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1px;background:var(--border-divider);border-block:1px solid var(--border-divider);margin-block:1rem 3rem}
+.areas a{background:var(--bg-page);padding:1.25rem .75rem;text-decoration:none;color:inherit}
+.areas strong{display:block;font-size:1.125rem;text-decoration:underline;text-decoration-color:var(--accent-text);text-underline-offset:.25em}
+
+/* rows */
+.rows{margin-block-start:.5rem}
+.rows li+li{border-block-start:1px solid var(--border-divider)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem 1rem;padding:.75rem .5rem;margin-inline:-.5rem;color:inherit;text-decoration:none;border-radius:.375rem}
+.row .t{font-weight:700;color:var(--accent-text);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:from-font}
+.row .g{grid-column:1;font-size:.9375rem;color:var(--text-secondary)}
+.row .m{grid-column:2;text-align:end;font-size:.8125rem;color:var(--text-secondary);white-space:nowrap}
+.row.todo .t{color:var(--text-secondary);text-decoration:none;font-weight:400}
+.browse{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:3rem;margin-block-start:1.5rem}
+.side{position:sticky;inset-block-start:calc(var(--header) + 1.5rem);align-self:start;font-size:.9375rem;max-block-size:calc(100dvh - var(--header) - 3rem);overflow-y:auto;overscroll-behavior:contain;padding:3px;margin-inline:-3px}
+.side a{display:flex;justify-content:space-between;gap:.5rem;padding-block:.375rem;color:inherit;text-decoration:none}
+.side a[aria-current]{font-weight:700}
+.grp{margin-block-start:2.5rem}.grp:first-child{margin-block-start:0}
+.tools{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:end;margin-block:1.25rem}
+.lab{display:block;font-size:.875rem;font-weight:700;margin-block-end:.375rem}
+
+/* topic */
+.topic{display:grid;grid-template-columns:minmax(0,42rem) 14rem;gap:5rem}
+.topic h1{font-size:2.5rem;line-height:1.2}
+.lead{font-size:1.1875rem;margin-block:.75rem 1rem}
+.topic section{margin-block-start:3rem}.topic section>h2{margin-block-end:.75rem}
+.use{margin-block-start:2rem}
+.ex{margin-block-start:.75rem;padding-inline-start:1rem;border-inline-start:2px solid var(--border-divider)}
+.ex+.ex{margin-block-start:1.25rem}
+.ja{font-size:1.375rem;line-height:1.9}
+mark{background:var(--mark-bg);color:inherit;padding-inline:.15em;border-radius:.2em;font-weight:600}
+rt{font-size:.5em;color:var(--text-secondary);font-weight:400}
+mark rt{color:inherit}
+.nofuri rt{visibility:hidden}
+.cover{border:1px dashed var(--accent-text);background:var(--cover-bg);border-radius:.375rem;padding:.25rem .75rem;min-block-size:2.75rem;font-size:.9375rem;color:var(--text-primary)}
+.bad,.good{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:.5rem;align-items:baseline}
+.bad b{color:var(--danger-text)}.good b{color:var(--accent-text)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;inline-size:100%;min-inline-size:28rem}
+th,td{text-align:start;padding:.625rem .75rem .625rem 0;border-block-end:1px solid var(--border-divider);vertical-align:top}
+.stickytools{display:flex;flex-wrap:wrap;gap:0 1.5rem;border-block:1px solid var(--border-divider);margin-block-start:1.25rem}
+
+/* vocab */
+.v{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) auto;gap:.25rem 1.25rem;padding-block:1rem;align-items:start}
+.v .w{font-size:1.375rem;font-weight:600;line-height:1.4}
+.act{display:flex;gap:.5rem}
+.ib{inline-size:2.75rem;block-size:2.75rem;display:grid;place-items:center;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface);flex-shrink:0}
+
+/* review */
+.rev{max-inline-size:40rem;margin-inline:auto}
+.revtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;align-items:center}
+progress{inline-size:100%;block-size:.5rem;accent-color:var(--accent-solid);margin-block:.75rem 1.5rem}
+.card{background:var(--bg-surface);border:1px solid transparent;border-radius:.75rem;box-shadow:var(--shadow-raised);padding:2.5rem 1.5rem;min-block-size:22rem;text-align:center}
+.card .w{font-size:3.25rem;line-height:1.3;font-weight:600}
+.card .back{margin-block-start:1.5rem;padding-block-start:1.5rem;border-block-start:1px solid var(--border-divider)}
+.card .def{font-size:1.25rem;font-weight:700}
+.dock{margin-block-start:1.25rem}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.rate .btn{flex-direction:column;gap:0;min-block-size:3.75rem;padding-inline:.25rem}
+.rate small{font-weight:400;font-size:.8125rem;color:var(--text-secondary)}
+kbd{font:inherit;font-size:.8125rem;border:1px solid var(--border-control);border-radius:.25rem;padding-inline:.375rem}
+.full{inline-size:100%}
+.state{background:var(--bg-surface);border-radius:.75rem;border:1px solid transparent;box-shadow:var(--shadow-raised);padding:1.5rem}
+.state .btn{margin-block-start:1rem;margin-inline-end:.5rem}
+.stack>*+*{margin-block-start:2rem}
+dialog{margin:auto;max-inline-size:min(28rem,calc(100% - 2rem));border:1px solid var(--border-divider);border-radius:.75rem;padding:1.5rem;background:var(--bg-surface);color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:oklch(0 0 0/.5)}
+dialog .acts{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:flex-end;margin-block-start:1.5rem}
+[hidden]{display:none!important}
+
+@media(max-width:56rem){
+  .browse,.topic{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+  .side{position:static;max-block-size:none;overflow:visible}
+  .topic aside{border-block-start:1px solid var(--border-divider);padding-block-start:1.5rem}
+  .browse .side .subs,.topic aside nav{display:none}.jump{display:block;margin-block-start:1rem}
+}
+@media(max-width:44rem){
+  :root{--tabs:4rem;--header:3.75rem}
+  .bar{gap:.75rem}
+  .search{flex:1}
+  nav.main{position:fixed;inset-block-end:0;inset-inline:0;background:var(--bg-surface);border-block-start:1px solid var(--border-divider);justify-content:space-around;gap:0;padding-block-end:env(safe-area-inset-bottom);z-index:10}
+  nav.main a{flex:1;min-inline-size:0;flex-direction:column;justify-content:center;gap:.125rem;min-block-size:var(--tabs);padding-inline:.125rem;font-size:.8125rem;border-block-end:0;border-block-start:3px solid transparent}
+  nav.main svg{display:block}
+  main{padding-block-start:1.5rem}
+  .today{grid-template-columns:minmax(0,1fr)}
+  .v{grid-template-columns:minmax(0,1fr) auto}.v .d{grid-column:1/-1;grid-row:2}
+  .card{padding:2rem 1rem;min-block-size:18rem}
+  .dock{position:sticky;inset-block-end:calc(var(--tabs) + env(safe-area-inset-bottom));background:var(--bg-page);padding-block:.75rem;margin-block-start:.75rem}
+  .rate{gap:.5rem}.keys{display:none}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:background-color 150ms ease-out}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<div class="draft"><span>靜態設計稿，紀錄為示範資料</span><a href="#/states">查看各種狀態</a><button id="theme" type="button">切換深色</button></div>
+<svg hidden><symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol><symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></symbol><symbol id="word" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></symbol><symbol id="cards" viewBox="0 0 24 24"><rect x="4" y="8" width="13" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol><symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol><symbol id="find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol><symbol id="snd" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ok" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol></svg>
+<header class="app"><div class="bar">
+<a class="brand" href="#/"><span>日文百科</span></a>
+<nav class="main" aria-label="主要導覽"></nav>
+<form class="search" role="search"><label class="sr" for="q">搜尋主題</label><svg class="i" aria-hidden="true"><use href="#find"/></svg><input id="q" name="q" type="search" placeholder="例如：てしまう、被動" autocomplete="off"></form>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<div role="status" class="sr" id="live"></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">清除所有複習進度</h2><p style="margin-block-start:.5rem">412 張卡片的進度和 1,860 筆評分紀錄會被刪除，無法復原。主題查看紀錄會保留。</p><div class="acts"><button class="btn" data-close autofocus>取消</button><button class="btn danger" data-close>清除複習進度</button></div></dialog>
+<script>
+const T=[{"id": "G1-1", "s": true, "t": "名詞句", "l": "N5", "d": "〜だ／です、〜じゃない／ではありません、〜でした；〜ではありません 與 〜ないです 兩種禮貌否定", "g": "句子的基礎"}, {"id": "G1-2", "s": false, "t": "い形容詞", "l": "N5", "d": "〜い、〜くない、〜かった、〜くなかった；いい→よくない 的不規則變化", "g": "句子的基礎"}, {"id": "G1-3", "s": false, "t": "な形容詞", "l": "N5", "d": "接名詞加「な」，否定與過去；きれい、嫌い 不是い形容詞", "g": "句子的基礎"}, {"id": "G1-4", "s": false, "t": "形容詞的連接與副詞化", "l": "N5", "d": "〜くて／〜で、〜く／〜に、〜さ（名詞化，N4）", "g": "句子的基礎"}, {"id": "G1-5", "s": true, "t": "存在句", "l": "N5", "d": "〜がある／〜がいる，場所的說法，表示擁有", "g": "句子的基礎"}, {"id": "G1-6", "s": false, "t": "指示詞", "l": "N5", "d": "これ／それ／あれ／どれ、この…、ここ…，距離的判斷", "g": "句子的基礎"}, {"id": "G1-7", "s": false, "t": "疑問詞與不定詞", "l": "N5", "d": "何、誰、いつ、どこ；何か／誰か／どこか、何も／誰も〜ない", "g": "句子的基礎"}, {"id": "G1-8", "s": false, "t": "名詞修飾", "l": "N5–N4", "d": "用句子修飾名詞（昨日買った本）、〜という（名稱）；修飾句中「が」可換成「の」", "g": "句子的基礎"}, {"id": "G1-9", "s": false, "t": "名詞化", "l": "N4", "d": "〜の／〜こと 的用法與差別", "g": "句子的基礎"}, {"id": "G1-10", "s": false, "t": "普通形總整理", "l": "N5", "d": "動詞、い形容詞、な形容詞、名詞的普通形一頁對照", "g": "句子的基礎"}, {"id": "G1-11", "s": false, "t": "連體詞", "l": "N5", "d": "大きな、いろんな、ある（某個），只能放在名詞前", "g": "句子的基礎"}, {"id": "G1-12", "s": false, "t": "文脈中的指示詞", "l": "N4–N3", "d": "談話中用そ／あ指前面提過或雙方都知道的事", "g": "句子的基礎"}, {"id": "G1-13", "s": false, "t": "書面體", "l": "N4–N3", "d": "〜である體、句中的中止形（〜し、〜く、〜であり）", "g": "句子的基礎"}, {"id": "G2-1", "s": true, "t": "は", "l": "N5", "d": "主題、對比，否定句中的は", "g": "助詞"}, {"id": "G2-2", "s": true, "t": "が", "l": "N5", "d": "主語、新資訊，好き／上手／ほしい 的對象，逆接的が；鋪陳前言的が", "g": "助詞"}, {"id": "G2-3", "s": false, "t": "を", "l": "N5", "d": "動作對象，經過與離開的場所（道を歩く、家を出る）；感情的對象、移動以外的方向", "g": "助詞"}, {"id": "G2-4", "s": true, "t": "に", "l": "N5", "d": "時間、目的地、存在場所、對象、頻率；接觸點、進入點、變化結果、「1週間に2回」的に", "g": "助詞"}, {"id": "G2-5", "s": false, "t": "へ", "l": "N5", "d": "方向，和「に」的差別", "g": "助詞"}, {"id": "G2-6", "s": true, "t": "で", "l": "N5", "d": "動作場所、手段、材料、原因、範圍；數量單位（3人で、全部で）", "g": "助詞"}, {"id": "G2-7", "s": false, "t": "と／や／とか／など", "l": "N5–N4", "d": "全部列舉與部分列舉；「と」表示一起做；互動對象（友達と会う）", "g": "助詞"}, {"id": "G2-8", "s": false, "t": "も", "l": "N5–N4", "d": "也；強調數量多（3時間も）；疑問詞＋も（全否定）、疑問詞＋でも（全肯定）", "g": "助詞"}, {"id": "G2-9", "s": false, "t": "の", "l": "N5", "d": "所有、所屬，代替名詞", "g": "助詞"}, {"id": "G2-10", "s": false, "t": "から／まで／までに", "l": "N5–N4", "d": "起點、終點、期限", "g": "助詞"}, {"id": "G2-11", "s": false, "t": "だけ／しか〜ない／ばかり", "l": "N5–N3", "d": "三種「只有」的語感；〜のみ、〜だけで（N3）", "g": "助詞"}, {"id": "G2-12", "s": false, "t": "くらい／ごろ／ほど／ずつ", "l": "N5–N3", "d": "約略的量與時間、程度、分配", "g": "助詞"}, {"id": "G2-13", "s": false, "t": "か", "l": "N5–N4", "d": "疑問、選擇，〜か／〜かどうか（嵌入問句）", "g": "助詞"}, {"id": "G2-14", "s": false, "t": "でも（提議）", "l": "N4", "d": "お茶でも，委婉舉例", "g": "助詞"}, {"id": "G2-15", "s": false, "t": "さえ／こそ／まで／なんか／なんて", "l": "N3", "d": "強調極端例子、強調正是、輕視的語氣", "g": "助詞"}, {"id": "G2-16", "s": false, "t": "助詞疊用", "l": "N5", "d": "には、では、へは、にも、でも、からも", "g": "助詞"}, {"id": "G2-17", "s": false, "t": "數量詞與助詞", "l": "N4", "d": "3人で、3つも、1つしか、1つは 的差別", "g": "助詞"}, {"id": "G3-1", "s": true, "t": "動詞三類", "l": "N5", "d": "五段、一段、不規則，以及容易認錯的動詞（帰る、入る、切る）", "g": "動詞變化"}, {"id": "G3-2", "s": false, "t": "ます形", "l": "N5", "d": "ます／ません／ました／ませんでした", "g": "動詞變化"}, {"id": "G3-3", "s": true, "t": "て形", "l": "N5", "d": "變化規則、行く的例外", "g": "動詞變化"}, {"id": "G3-4", "s": false, "t": "た形", "l": "N5", "d": "和て形的對應關係", "g": "動詞變化"}, {"id": "G3-5", "s": false, "t": "ない形", "l": "N5", "d": "變化規則、ある→ない、〜なかった", "g": "動詞變化"}, {"id": "G3-6", "s": false, "t": "可能形", "l": "N4", "d": "〜える／〜られる、〜ことができる", "g": "動詞變化"}, {"id": "G3-7", "s": false, "t": "意向形", "l": "N4", "d": "〜おう／〜よう、〜(よ)うと思う", "g": "動詞變化"}, {"id": "G3-8", "s": false, "t": "命令與禁止", "l": "N4", "d": "〜え／〜ろ、〜な、〜なさい，使用時機、〜ようにしてください", "g": "動詞變化"}, {"id": "G3-9", "s": false, "t": "被動", "l": "N4", "d": "〜れる／〜られる，直接被動與受害被動", "g": "動詞變化"}, {"id": "G3-10", "s": false, "t": "使役", "l": "N4", "d": "〜せる／〜させる，強制與允許、〜させてください", "g": "動詞變化"}, {"id": "G3-11", "s": false, "t": "使役被動", "l": "N4", "d": "〜せられる／〜させられる，被迫做", "g": "動詞變化"}, {"id": "G3-12", "s": false, "t": "ば形", "l": "N4", "d": "動詞、形容詞、名詞的變化", "g": "動詞變化"}, {"id": "G3-13", "s": true, "t": "自動詞與他動詞", "l": "N5–N4", "d": "開く／開ける 等成對動詞，焼けた／焼いた 的選擇", "g": "動詞變化"}, {"id": "G3-14", "s": false, "t": "動詞變化總表", "l": "N5–N4", "d": "所有變化一頁對照", "g": "動詞變化"}, {"id": "G3-15", "s": false, "t": "辭書形", "l": "N5", "d": "查字典用的形式，與ます形互換", "g": "動詞變化"}, {"id": "G3-16", "s": false, "t": "意志動詞與非意志動詞", "l": "N4", "d": "影響命令、意向、ために／ように 的選用", "g": "動詞變化"}, {"id": "G3-17", "s": false, "t": "變化後再變化", "l": "N4", "d": "食べる→食べさせられる→食べさせられたくなかった", "g": "動詞變化"}, {"id": "G3-18", "s": false, "t": "自發表現", "l": "N3", "d": "思い出される、感じられる，自然產生的感受", "g": "動詞變化"}, {"id": "G3-19", "s": false, "t": "特殊否定", "l": "N3", "d": "〜ず、〜ぬ、〜ん、〜ねば，書面與慣用說法", "g": "動詞變化"}, {"id": "G4-1", "s": true, "t": "〜ている", "l": "N5", "d": "進行、結果狀態、習慣；まだ〜ていない、もう〜た；自動詞＋ている", "g": "時間、狀態與動作階段"}, {"id": "G4-2", "s": false, "t": "〜てある／〜ておく", "l": "N4", "d": "事先準備與留下的結果，和〜ている的差別；他動詞＋てある", "g": "時間、狀態與動作階段"}, {"id": "G4-3", "s": false, "t": "〜てしまう", "l": "N4", "d": "完成、遺憾", "g": "時間、狀態與動作階段"}, {"id": "G4-4", "s": false, "t": "〜てみる", "l": "N4", "d": "試著做", "g": "時間、狀態與動作階段"}, {"id": "G4-5", "s": false, "t": "〜ていく／〜てくる", "l": "N4", "d": "移動方向與時間變化", "g": "時間、狀態與動作階段"}, {"id": "G4-6", "s": false, "t": "動作順序", "l": "N5", "d": "〜て、〜てから、〜前に、〜後で", "g": "時間、狀態與動作階段"}, {"id": "G4-7", "s": false, "t": "同時與列舉動作", "l": "N5", "d": "〜ながら、〜たり〜たりする", "g": "時間、狀態與動作階段"}, {"id": "G4-8", "s": false, "t": "時間點與期間", "l": "N5–N3", "d": "〜とき、〜間／間に、〜中、〜うちに、〜最中に、〜際に、〜途中", "g": "時間、狀態與動作階段"}, {"id": "G4-9", "s": false, "t": "動作階段", "l": "N4", "d": "〜始める／終わる／続ける／出す、〜ところだ、〜たばかり", "g": "時間、狀態與動作階段"}, {"id": "G4-10", "s": false, "t": "一……就……", "l": "N3", "d": "〜たとたん、〜ところに／へ／を、〜たら〜た", "g": "時間、狀態與動作階段"}, {"id": "G4-11", "s": false, "t": "每次與間隔", "l": "N4–N3", "d": "〜たびに、〜ごとに、〜おきに、〜ぶり", "g": "時間、狀態與動作階段"}, {"id": "G4-12", "s": false, "t": "經驗與頻率", "l": "N5–N4", "d": "〜たことがある、〜ことがある", "g": "時間、狀態與動作階段"}, {"id": "G4-13", "s": false, "t": "未完成、完成與重做", "l": "N3", "d": "〜かける、〜切る／切れない、〜直す、〜合う、〜込む", "g": "時間、狀態與動作階段"}, {"id": "G4-14", "s": false, "t": "維持狀態", "l": "N3", "d": "〜まま、〜てばかりいる", "g": "時間、狀態與動作階段"}, {"id": "G4-15", "s": false, "t": "變化", "l": "N5–N3", "d": "〜くなる／になる、〜くする／にする、〜ようになる、〜一方だ", "g": "時間、狀態與動作階段"}, {"id": "G4-16", "s": false, "t": "隨著變化", "l": "N3", "d": "〜につれて、〜に従って、〜とともに、〜ば〜ほど", "g": "時間、狀態與動作階段"}, {"id": "G4-17", "s": false, "t": "て形的各種用法", "l": "N5", "d": "順序、原因、方法、伴隨狀態、並列", "g": "時間、狀態與動作階段"}, {"id": "G4-18", "s": false, "t": "做了之後", "l": "N3", "d": "〜たところ、〜てからでないと", "g": "時間、狀態與動作階段"}, {"id": "G5-1", "s": false, "t": "想要", "l": "N5–N4", "d": "〜がほしい、〜たい、〜てほしい、〜たがる／〜がる", "g": "希望、請求與規定"}, {"id": "G5-2", "s": true, "t": "請求", "l": "N5–N4", "d": "〜をください、〜てください、〜ないでください、〜てくれませんか、〜ていただけませんか", "g": "希望、請求與規定"}, {"id": "G5-3", "s": false, "t": "邀約與提議", "l": "N5", "d": "〜ませんか、〜ましょう、〜ましょうか", "g": "希望、請求與規定"}, {"id": "G5-4", "s": false, "t": "許可與禁止", "l": "N5–N4", "d": "〜てもいい、〜ても構わない、〜てはいけない", "g": "希望、請求與規定"}, {"id": "G5-5", "s": false, "t": "必須與不必", "l": "N5–N3", "d": "〜なければならない、〜なくてはいけない、〜ないといけない、〜なくてもいい、〜ことはない", "g": "希望、請求與規定"}, {"id": "G5-6", "s": false, "t": "建議", "l": "N4–N3", "d": "〜ほうがいい、〜たらどう、〜ばいい、〜べきだ、〜ことだ；〜たらいい／〜といい", "g": "希望、請求與規定"}, {"id": "G5-7", "s": false, "t": "打算與決定", "l": "N4–N3", "d": "〜つもり、〜予定、〜ことにする／なる、〜ことにしている／なっている、〜にする", "g": "希望、請求與規定"}, {"id": "G5-8", "s": false, "t": "努力與嘗試", "l": "N4–N3", "d": "〜ようにする、〜ようとする", "g": "希望、請求與規定"}, {"id": "G5-9", "s": false, "t": "後悔與願望", "l": "N4–N3", "d": "〜ばよかった、〜ますように、〜ばいいのに", "g": "希望、請求與規定"}, {"id": "G5-10", "s": false, "t": "規則與書面指示", "l": "N3", "d": "〜こと、〜ものだ、〜ものではない", "g": "希望、請求與規定"}, {"id": "G6-1", "s": true, "t": "あげる／くれる／もらう", "l": "N5–N4", "d": "物品的授受與說話者立場", "g": "授受與敬語文法"}, {"id": "G6-2", "s": false, "t": "〜てあげる／てくれる／てもらう", "l": "N4", "d": "恩惠的授受，何時會顯得施恩", "g": "授受與敬語文法"}, {"id": "G6-3", "s": false, "t": "尊敬語", "l": "N4", "d": "お〜になる、特殊動詞（いらっしゃる、召し上がる）、〜てくださる；尊敬形 〜れる／〜られる", "g": "授受與敬語文法"}, {"id": "G6-4", "s": false, "t": "謙譲語", "l": "N4", "d": "お〜する、特殊動詞（伺う、いただく）、〜ていただく", "g": "授受與敬語文法"}, {"id": "G6-5", "s": false, "t": "丁寧語", "l": "N4", "d": "〜でございます、お／ご 的加法；〜うございます（看得懂即可）", "g": "授受與敬語文法"}, {"id": "G6-6", "s": false, "t": "敬語版的授受", "l": "N4", "d": "さしあげる、いただく、くださる；對動植物與晚輩的やる", "g": "授受與敬語文法"}, {"id": "G6-7", "s": false, "t": "敬語的請求與告知", "l": "N4", "d": "お／ご〜ください、お／ご〜いただく、〜せていただく", "g": "授受與敬語文法"}, {"id": "G7-1", "s": false, "t": "原因", "l": "N5–N4", "d": "〜から、〜ので、〜て、〜し；名詞＋で（原因）、〜なくて、〜からです", "g": "原因、目的與條件"}, {"id": "G7-2", "s": false, "t": "歸因與辯解", "l": "N3", "d": "〜おかげで、〜せいで、〜ものだから、〜もの／もん", "g": "原因、目的與條件"}, {"id": "G7-3", "s": false, "t": "目的", "l": "N5–N4", "d": "〜に行く、〜ために、〜ように、〜のに", "g": "原因、目的與條件"}, {"id": "G7-4", "s": true, "t": "條件：と／ば／たら／なら", "l": "N4", "d": "四種「如果」的差別與選用", "g": "原因、目的與條件"}, {"id": "G7-5", "s": false, "t": "假設", "l": "N3", "d": "〜とすれば／としたら、〜さえ〜ば、〜場合", "g": "原因、目的與條件"}, {"id": "G7-6", "s": false, "t": "逆接", "l": "N5–N4", "d": "〜が、〜けど、〜のに、〜ても", "g": "原因、目的與條件"}, {"id": "G7-7", "s": false, "t": "即使與雖然", "l": "N3", "d": "〜としても、〜にしても、〜たって、〜くせに、〜わりに、〜にしては、〜からといって、〜といっても", "g": "原因、目的與條件"}, {"id": "G7-8", "s": false, "t": "不做……而……", "l": "N4–N3", "d": "〜ないで、〜ずに、〜代わりに", "g": "原因、目的與條件"}, {"id": "G7-9", "s": false, "t": "根據與判斷立場", "l": "N3", "d": "〜ことから、〜のことだから、〜からには、〜から見ると、〜から言うと", "g": "原因、目的與條件"}, {"id": "G8-1", "s": false, "t": "推測的把握程度", "l": "N5–N3", "d": "〜でしょう／だろう、〜かもしれない、〜はずだ、〜に違いない、〜に決まっている、〜でしょうか、〜おそれがある", "g": "推測、傳聞與說明"}, {"id": "G8-2", "s": true, "t": "そう／よう／みたい／らしい", "l": "N4", "d": "看起來、好像、聽說的差別", "g": "推測、傳聞與說明"}, {"id": "G8-3", "s": false, "t": "不可能與部分否定", "l": "N4–N3", "d": "〜はずがない、〜わけがない、〜わけではない、〜ないことはない、〜そうにない、〜ものか", "g": "推測、傳聞與說明"}, {"id": "G8-4", "s": false, "t": "引用", "l": "N4–N3", "d": "〜と言う、〜と思う、〜って、〜ように言う／頼む", "g": "推測、傳聞與說明"}, {"id": "G8-5", "s": false, "t": "傳聞與消息來源", "l": "N3", "d": "〜ということだ、〜とか、〜によると", "g": "推測、傳聞與說明"}, {"id": "G8-6", "s": false, "t": "說明語氣", "l": "N4–N3", "d": "〜んです／のです、〜わけだ、〜というのは", "g": "推測、傳聞與說明"}, {"id": "G8-7", "s": false, "t": "無法這樣做", "l": "N3", "d": "〜わけにはいかない、〜しかない、〜よりほかはない、〜場合じゃない", "g": "推測、傳聞與說明"}, {"id": "G8-8", "s": false, "t": "差點、裝作", "l": "N3", "d": "〜ところだった、〜ふりをする", "g": "推測、傳聞與說明"}, {"id": "G8-9", "s": false, "t": "當作、自以為", "l": "N3", "d": "〜たことにする／なる、〜つもり（其實不然）", "g": "推測、傳聞與說明"}, {"id": "G9-1", "s": false, "t": "比較與最高級", "l": "N5–N3", "d": "〜より、〜の方が、どちらが、一番、〜ほど〜ない、〜ほど〜はない、〜に比べて", "g": "比較、程度與特徵"}, {"id": "G9-2", "s": false, "t": "喜好與能力", "l": "N5", "d": "好き／嫌い、上手／下手", "g": "比較、程度與特徵"}, {"id": "G9-3", "s": false, "t": "程度與頻率", "l": "N5–N4", "d": "あまり／全然／なかなか〜ない、〜すぎる", "g": "比較、程度與特徵"}, {"id": "G9-4", "s": false, "t": "難易與方法", "l": "N4–N3", "d": "〜やすい／にくい／づらい、〜方", "g": "比較、程度與特徵"}, {"id": "G9-5", "s": false, "t": "程度的比喻", "l": "N3", "d": "〜ほど、〜くらい、まるで〜ようだ、〜ような／ように、〜かのようだ", "g": "比較、程度與特徵"}, {"id": "G9-6", "s": false, "t": "強烈感受", "l": "N4–N3", "d": "〜てたまらない、〜てしょうがない、〜がする、〜気がする", "g": "比較、程度與特徵"}, {"id": "G9-7", "s": false, "t": "傾向與特徵", "l": "N3", "d": "〜っぽい、〜らしい、〜がち、〜気味、〜だらけ、〜的、〜向き／向け", "g": "比較、程度與特徵"}, {"id": "G9-8", "s": false, "t": "順序", "l": "N4", "d": "〜目", "g": "比較、程度與特徵"}, {"id": "G9-9", "s": false, "t": "形容詞變名詞", "l": "N4–N3", "d": "〜さ、〜み、〜め 的差別", "g": "比較、程度與特徵"}, {"id": "G10-1", "s": false, "t": "關於、對於、由於", "l": "N3", "d": "〜について、〜に関して、〜に対して、〜によって", "g": "關聯與話題"}, {"id": "G10-2", "s": false, "t": "立場與身分", "l": "N3", "d": "〜として、〜にとって、〜に代わって", "g": "關聯與話題"}, {"id": "G10-3", "s": false, "t": "不只、並列", "l": "N3", "d": "〜だけでなく、〜ばかりでなく、〜も〜ば〜も", "g": "關聯與話題"}, {"id": "G10-4", "s": false, "t": "對比與換句話說", "l": "N3", "d": "〜一方で、〜というより", "g": "關聯與話題"}, {"id": "G10-5", "s": false, "t": "範圍、順便、依照", "l": "N3", "d": "〜から〜にかけて、〜ついでに、〜とおりに、〜てはじめて", "g": "關聯與話題"}, {"id": "G10-6", "s": false, "t": "場所、期間與領域", "l": "N3", "d": "〜において、〜にわたって、〜のもとで、〜にかけては", "g": "關聯與話題"}, {"id": "G10-7", "s": false, "t": "契機、手段與中心", "l": "N3", "d": "〜をきっかけに、〜を通じて、〜を中心に、〜を〜として、〜を込めて", "g": "關聯與話題"}, {"id": "G10-8", "s": false, "t": "添加與排除", "l": "N3", "d": "〜うえに、〜に加えて、〜はもちろん、〜はともかく", "g": "關聯與話題"}, {"id": "G10-9", "s": false, "t": "符合與相反", "l": "N3", "d": "〜に応えて、〜に反して、〜反面", "g": "關聯與話題"}, {"id": "G11-1", "s": true, "t": "は 與 が", "l": "N5", "d": "主題與主語，常見判斷方法", "g": "易混淆比較"}, {"id": "G11-2", "s": true, "t": "に 與 で", "l": "N5", "d": "存在場所與動作場所", "g": "易混淆比較"}, {"id": "G11-3", "s": false, "t": "から 與 ので", "l": "N4", "d": "主觀、客觀與禮貌感", "g": "易混淆比較"}, {"id": "G11-4", "s": false, "t": "ために 與 ように", "l": "N4", "d": "意志動詞與非意志動詞", "g": "易混淆比較"}, {"id": "G11-5", "s": false, "t": "間に 與 うちに", "l": "N3", "d": "期間與「趁還沒改變」", "g": "易混淆比較"}, {"id": "G11-6", "s": false, "t": "について／に対して／にとって", "l": "N3", "d": "中文都接近「對於」時怎麼選", "g": "易混淆比較"}, {"id": "C1-1", "s": true, "t": "普通體與禮貌體", "l": "N5–N4", "d": "誰對誰用；同一句話的兩種說法對照", "g": "禮貌程度"}, {"id": "C1-2", "s": false, "t": "從禮貌體轉成普通體", "l": "N4", "d": "熟了之後怎麼改口，混用時的感覺", "g": "禮貌程度"}, {"id": "C1-3", "s": false, "t": "一句話的三種禮貌程度", "l": "N4", "d": "食べる？／食べますか／召し上がりますか", "g": "禮貌程度"}, {"id": "C1-4", "s": false, "t": "自稱與稱呼對方", "l": "N5", "d": "私、僕、俺；さん、くん、ちゃん、様；少用「あなた」", "g": "禮貌程度"}, {"id": "C1-5", "s": false, "t": "內外關係", "l": "N4", "d": "對外提到自己公司的人不用敬語", "g": "禮貌程度"}, {"id": "C2-1", "s": true, "t": "常見縮約", "l": "N4", "d": "ている→てる、ておく→とく、てしまう→ちゃう／じゃう", "g": "口語縮約與省略"}, {"id": "C2-2", "s": false, "t": "義務與禁止的縮約", "l": "N4", "d": "なければ→なきゃ、なくては→なくちゃ、ては→ちゃ", "g": "口語縮約與省略"}, {"id": "C2-3", "s": false, "t": "〜って", "l": "N4–N3", "d": "代替と、は、という", "g": "口語縮約與省略"}, {"id": "C2-4", "s": false, "t": "助詞與主詞的省略", "l": "N4", "d": "ご飯（を）食べた？；哪些不宜省略", "g": "口語縮約與省略"}, {"id": "C2-5", "s": false, "t": "句尾省略", "l": "N4–N3", "d": "〜けど…、〜から…、〜たら？、〜ないと。", "g": "口語縮約與省略"}, {"id": "C2-6", "s": false, "t": "口語音變", "l": "N3", "d": "わからない→わかんない、すごい→すげえ、やはり→やっぱり", "g": "口語縮約與省略"}, {"id": "C2-7", "s": false, "t": "ら抜き言葉", "l": "N4", "d": "食べられる→食べれる，口語常見，正式場合避免", "g": "口語縮約與省略"}, {"id": "C2-8", "s": false, "t": "倒裝", "l": "N3", "d": "おいしいね、これ。想到什麼先說什麼", "g": "口語縮約與省略"}, {"id": "C3-1", "s": true, "t": "ね／よ／よね", "l": "N5", "d": "尋求同意、告知、確認", "g": "語氣與句尾"}, {"id": "C3-2", "s": false, "t": "かな／かしら／っけ", "l": "N4–N3", "d": "自言自語、回想確認", "g": "語氣與句尾"}, {"id": "C3-3", "s": false, "t": "の／んだ／んだけど", "l": "N4", "d": "詢問、說明、鋪陳話題；用が／けど 帶出話題", "g": "語氣與句尾"}, {"id": "C3-4", "s": false, "t": "な／ぞ／ぜ／わ", "l": "N3", "d": "語氣強弱與說話者形象，看得懂即可", "g": "語氣與句尾"}, {"id": "C3-5", "s": false, "t": "語調改變意思", "l": "N4", "d": "そうですか、いいです、じゃない 的升降調", "g": "語氣與句尾"}, {"id": "C3-6", "s": false, "t": "かい／だい／さ", "l": "N4", "d": "偏男性或年長者的語氣，看得懂即可", "g": "語氣與句尾"}, {"id": "C3-7", "s": false, "t": "〜じゃない／〜じゃないか", "l": "N3", "d": "驚訝、尋求同意，不是否定", "g": "語氣與句尾"}, {"id": "C4-1", "s": true, "t": "はい／ええ／うん／いいえ", "l": "N5", "d": "正式度，回答否定問句的方式", "g": "應答與對話技巧"}, {"id": "C4-2", "s": false, "t": "附和", "l": "N4", "d": "そうですね、なるほど、へえ、確かに，以及對上司的注意事項", "g": "應答與對話技巧"}, {"id": "C4-3", "s": false, "t": "填補停頓", "l": "N4", "d": "えっと、あの、その、なんか、まあ", "g": "應答與對話技巧"}, {"id": "C4-4", "s": false, "t": "聽不懂時", "l": "N5", "d": "もう一度お願いします、〜ってどういう意味ですか", "g": "應答與對話技巧"}, {"id": "C4-5", "s": false, "t": "接續與轉換話題", "l": "N4–N3", "d": "でも、だから、それで、ところで、そういえば、つまり", "g": "應答與對話技巧"}, {"id": "C4-6", "s": false, "t": "「大丈夫」「いいです」「すみません」", "l": "N5", "d": "一詞多義與容易誤會的場合", "g": "應答與對話技巧"}, {"id": "C4-7", "s": false, "t": "感嘆詞", "l": "N5", "d": "あっ、えっ、わあ、さあ、ほら", "g": "應答與對話技巧"}, {"id": "C4-8", "s": false, "t": "更正說法", "l": "N4", "d": "〜じゃなくて、というか、いや", "g": "應答與對話技巧"}, {"id": "C5-1", "s": false, "t": "打招呼與道別", "l": "N5", "d": "時間、場所、關係不同的說法；お疲れ様です", "g": "表達意圖"}, {"id": "C5-2", "s": true, "t": "委婉拒絕", "l": "N4", "d": "ちょっと…、せっかくですが、また今度", "g": "表達意圖"}, {"id": "C5-3", "s": false, "t": "請求的強弱", "l": "N4", "d": "〜て、〜てくれる？、〜てもらえますか、〜ていただけますか", "g": "表達意圖"}, {"id": "C5-4", "s": false, "t": "道歉", "l": "N5–N4", "d": "ごめん、すみません、申し訳ありません", "g": "表達意圖"}, {"id": "C5-5", "s": false, "t": "道謝與回應", "l": "N5", "d": "ありがとう、助かりました、いえいえ", "g": "表達意圖"}, {"id": "C5-6", "s": false, "t": "邀約、答應、改期", "l": "N4", "d": "〜ない？、ぜひ、都合が悪くて", "g": "表達意圖"}, {"id": "C5-7", "s": false, "t": "說意見與不同意", "l": "N4–N3", "d": "〜と思います、〜んじゃないかな、そうかもしれませんが", "g": "表達意圖"}, {"id": "C5-8", "s": false, "t": "稱讚與謙虛", "l": "N4", "d": "すごいですね、いえいえ、まだまだです", "g": "表達意圖"}, {"id": "C5-9", "s": false, "t": "關心與安慰", "l": "N4", "d": "どうしたの、お大事に、大変でしたね", "g": "表達意圖"}, {"id": "C5-10", "s": false, "t": "抱怨與吐槽", "l": "N4–N3", "d": "もう、ひどい、いい加減にして，以及強弱程度", "g": "表達意圖"}, {"id": "C5-11", "s": false, "t": "提醒", "l": "N4", "d": "気をつけて、忘れないで、〜たほうがいいよ", "g": "表達意圖"}, {"id": "C5-12", "s": false, "t": "決心與承諾", "l": "N4", "d": "頑張ります、必ず〜します、約束する", "g": "表達意圖"}, {"id": "C6-1", "s": true, "t": "自我介紹", "l": "N5", "d": "姓名、來自哪裡、工作、興趣", "g": "情境會話"}, {"id": "C6-2", "s": false, "t": "餐廳與咖啡店", "l": "N5", "d": "人數、點餐、過敏、結帳", "g": "情境會話"}, {"id": "C6-3", "s": false, "t": "購物與便利商店", "l": "N5", "d": "尺寸、試穿、袋子、免稅、店員敬語", "g": "情境會話"}, {"id": "C6-4", "s": false, "t": "交通與問路", "l": "N5", "d": "轉車、買票、方向、坐過站", "g": "情境會話"}, {"id": "C6-5", "s": false, "t": "飯店與旅遊", "l": "N5–N4", "d": "入住、寄放行李、反映問題、請飯店協助客房需求", "g": "情境會話"}, {"id": "C6-6", "s": false, "t": "看醫生與藥局", "l": "N4", "d": "描述症狀、痛的說法、吃藥指示", "g": "情境會話"}, {"id": "C6-7", "s": false, "t": "電話", "l": "N4", "d": "もしもし、轉接、留言", "g": "情境會話"}, {"id": "C6-8", "s": false, "t": "訊息與電子郵件", "l": "N4–N3", "d": "朋友訊息與正式信件的格式", "g": "情境會話"}, {"id": "C6-9", "s": false, "t": "職場", "l": "N4–N3", "d": "報告、請假、確認、よろしくお願いします", "g": "情境會話"}, {"id": "C6-10", "s": false, "t": "租屋與行政手續", "l": "N3", "d": "看房、契約、填表、銀行", "g": "情境會話"}, {"id": "C6-11", "s": false, "t": "朋友閒聊", "l": "N4–N3", "d": "普通體、縮約與語氣的綜合範例", "g": "情境會話"}, {"id": "C6-12", "s": false, "t": "緊急狀況", "l": "N5–N4", "d": "遺失、受傷、求助、地震", "g": "情境會話"}, {"id": "C6-13", "s": false, "t": "預約", "l": "N4", "d": "餐廳、飯店、美髮，變更與取消", "g": "情境會話"}, {"id": "C6-14", "s": false, "t": "觀光、購票與換錢", "l": "N5–N4", "d": "請人拍照、買門票、詢問活動時間、兌換外幣", "g": "情境會話"}, {"id": "V1-1", "s": true, "t": "數字、時間、日期", "l": "N5", "d": "時刻、星期、月份、日期的特殊讀法", "g": "生活主題"}, {"id": "V1-2", "s": true, "t": "數量詞", "l": "N5–N4", "d": "つ、人、個、本、枚、台、匹，音變對照", "g": "生活主題"}, {"id": "V1-3", "s": false, "t": "家庭與人物", "l": "N5", "d": "稱自己家人與別人家人的差別", "g": "生活主題"}, {"id": "V1-4", "s": false, "t": "食物與味道", "l": "N5–N4", "d": "食材、料理、味覺、烹調動作", "g": "生活主題"}, {"id": "V1-5", "s": false, "t": "住家與家事", "l": "N5–N3", "d": "房間、家具、家電、打掃、垃圾", "g": "生活主題"}, {"id": "V1-6", "s": false, "t": "街道與交通", "l": "N5–N4", "d": "設施、交通工具、方向位置", "g": "生活主題"}, {"id": "V1-7", "s": false, "t": "天氣與自然", "l": "N5–N3", "d": "季節、氣候、災害", "g": "生活主題"}, {"id": "V1-8", "s": false, "t": "身體與健康", "l": "N5–N3", "d": "身體部位、症狀、藥品", "g": "生活主題"}, {"id": "V1-9", "s": false, "t": "服裝與顏色", "l": "N5–N4", "d": "着る／履く／かぶる 等穿戴動詞", "g": "生活主題"}, {"id": "V1-10", "s": false, "t": "學校與學習", "l": "N5–N4", "d": "科目、文具、考試", "g": "生活主題"}, {"id": "V1-11", "s": false, "t": "工作與公司", "l": "N4–N3", "d": "職稱、部門、會議", "g": "生活主題"}, {"id": "V1-12", "s": false, "t": "金錢與購物", "l": "N5–N3", "d": "付款、價格、折扣", "g": "生活主題"}, {"id": "V1-13", "s": false, "t": "興趣與娛樂", "l": "N5–N4", "d": "運動、音樂、旅行", "g": "生活主題"}, {"id": "V1-14", "s": false, "t": "情緒與個性", "l": "N4–N3", "d": "開心、緊張、可惜，性格描述", "g": "生活主題"}, {"id": "V1-15", "s": false, "t": "網路與手機", "l": "N4–N3", "d": "密碼、下載、充電、訊息", "g": "生活主題"}, {"id": "V1-16", "s": false, "t": "社會與新聞", "l": "N3", "d": "經濟、環境、事故、政治基本詞", "g": "生活主題"}, {"id": "V2-1", "s": false, "t": "基本動詞", "l": "N5–N3", "d": "依動作類型分組", "g": "依詞性"}, {"id": "V2-2", "s": false, "t": "自他動詞成對表", "l": "N4–N3", "d": "開く／開ける、つく／つける、出る／出す", "g": "依詞性"}, {"id": "V2-3", "s": false, "t": "複合動詞", "l": "N3", "d": "思い出す、見つける、受け取る、間に合う", "g": "依詞性"}, {"id": "V2-4", "s": false, "t": "する動詞", "l": "N5–N3", "d": "勉強する、予約する、確認する", "g": "依詞性"}, {"id": "V2-5", "s": false, "t": "い／な形容詞", "l": "N5–N3", "d": "反義詞成對整理", "g": "依詞性"}, {"id": "V2-6", "s": false, "t": "副詞", "l": "N5–N3", "d": "程度、頻率、時間、狀態；連結頻率與程度的比較", "g": "依詞性"}, {"id": "V2-7", "s": false, "t": "接續詞", "l": "N5–N3", "d": "順接、逆接、補充、換句話說", "g": "依詞性"}, {"id": "V2-8", "s": false, "t": "擬聲擬態語", "l": "N5–N3", "d": "ぺこぺこ、わくわく、ぴったり、のんびり", "g": "依詞性"}, {"id": "V2-9", "s": false, "t": "接頭與接尾詞", "l": "N5–N3", "d": "不〜、無〜、〜者、〜費、〜用、〜中、〜放題", "g": "依詞性"}, {"id": "V3-1", "s": true, "t": "同字不同義", "l": "N5–N3", "d": "手紙（信）、勉強（讀書）、大丈夫（沒關係）、娘（女兒）", "g": "給中文母語者"}, {"id": "V3-2", "s": false, "t": "意思只有部分重疊", "l": "N4–N3", "d": "注意、経験、簡単 等，用法或詞性和中文不同", "g": "給中文母語者"}, {"id": "V3-3", "s": false, "t": "日文獨有的漢字詞", "l": "N5–N3", "d": "切符、割引、都合、丁寧", "g": "給中文母語者"}, {"id": "V3-4", "s": false, "t": "繁體與日文漢字的差別", "l": "N5–N3", "d": "圖／図、學／学、氣／気、澤／沢", "g": "給中文母語者"}, {"id": "V3-5", "s": false, "t": "音讀與訓讀", "l": "N5–N4", "d": "判斷原則、同一漢字多種讀法", "g": "給中文母語者"}, {"id": "V3-6", "s": false, "t": "特殊讀法", "l": "N4–N3", "d": "今日、大人、上手、果物", "g": "給中文母語者"}, {"id": "V4-1", "s": false, "t": "常用外來語", "l": "N5–N3", "d": "依生活主題整理", "g": "外來語與相近詞"}, {"id": "V4-2", "s": false, "t": "和製英語", "l": "N4–N3", "d": "コンセント（插座）、マンション（公寓大樓）、サラリーマン", "g": "外來語與相近詞"}, {"id": "V4-3", "s": false, "t": "相近動詞", "l": "N4–N3", "d": "見る／見える、聞く／聞こえる、知る／分かる", "g": "外來語與相近詞"}, {"id": "V4-4", "s": false, "t": "相近形容詞與副詞", "l": "N4–N3", "d": "うれしい／楽しい、ずっと／もっと、たぶん／きっと", "g": "外來語與相近詞"}, {"id": "V4-5", "s": false, "t": "慣用語", "l": "N3", "d": "気をつける、気になる、頭にくる、お腹がすく 等固定搭配", "g": "外來語與相近詞"}, {"id": "P1-1", "s": true, "t": "平假名五十音", "l": "入門", "d": "字形、發音、筆順", "g": "假名"}, {"id": "P1-2", "s": false, "t": "片假名五十音", "l": "入門", "d": "字形、與平假名對照", "g": "假名"}, {"id": "P1-3", "s": false, "t": "濁音、半濁音", "l": "入門", "d": "が行、ざ行、だ行、ば行、ぱ行；じ／ぢ、ず／づ", "g": "假名"}, {"id": "P1-4", "s": false, "t": "拗音", "l": "入門", "d": "きゃ、しゅ、ちょ；和 きや 的差別", "g": "假名"}, {"id": "P1-5", "s": false, "t": "易混淆假名", "l": "入門", "d": "シ／ツ、ソ／ン、ぬ／め、わ／れ／ね、る／ろ", "g": "假名"}, {"id": "P1-6", "s": false, "t": "外來語用片假名", "l": "N5", "d": "ファ、ティ、ウィ、ヴ、長音符「ー」", "g": "假名"}, {"id": "P2-1", "s": false, "t": "拍", "l": "N5", "d": "每個假名約佔一拍，拗音算一拍", "g": "發音規則"}, {"id": "P2-2", "s": false, "t": "長音", "l": "N5", "d": "おばさん／おばあさん，えい、おう 的讀法", "g": "發音規則"}, {"id": "P2-3", "s": false, "t": "促音", "l": "N5", "d": "来て／切って，停頓一拍", "g": "發音規則"}, {"id": "P2-4", "s": false, "t": "撥音「ん」", "l": "N5", "d": "隨後面的音改變", "g": "發音規則"}, {"id": "P2-5", "s": false, "t": "助詞的特殊發音", "l": "N5", "d": "は讀 wa、へ讀 e、を讀 o", "g": "發音規則"}, {"id": "P2-6", "s": false, "t": "母音無聲化", "l": "N4", "d": "です、ます、すき 中變輕的母音", "g": "發音規則"}, {"id": "P2-7", "s": false, "t": "清音與濁音的分辨", "l": "N5", "d": "か／が、た／だ，中文母語者常見困難", "g": "發音規則"}, {"id": "P2-8", "s": false, "t": "連濁", "l": "N4", "d": "手＋紙→てがみ，常見情況與例外", "g": "發音規則"}, {"id": "P3-1", "s": false, "t": "重音的四種類型", "l": "N5", "d": "平板、頭高、中高、尾高（以東京重音為準）", "g": "重音與語調"}, {"id": "P3-2", "s": false, "t": "靠重音區分的詞", "l": "N4", "d": "箸／橋、雨／飴", "g": "重音與語調"}, {"id": "P3-3", "s": false, "t": "動詞與形容詞的重音", "l": "N4–N3", "d": "變化後重音的移動", "g": "重音與語調"}, {"id": "P3-4", "s": false, "t": "句子的語調", "l": "N5", "d": "疑問、確認、感嘆", "g": "重音與語調"}, {"id": "P3-5", "s": false, "t": "跟讀練習方法", "l": "N5", "d": "聽、看稿跟讀、不看稿跟讀的步驟", "g": "重音與語調"}, {"id": "P4-1", "s": false, "t": "三種文字怎麼搭配", "l": "入門", "d": "平假名、片假名、漢字各自的用途", "g": "書寫與漢字"}, {"id": "P4-2", "s": false, "t": "送假名", "l": "N5–N4", "d": "食べる、新しい，為什麼要留假名", "g": "書寫與漢字"}, {"id": "P4-3", "s": false, "t": "漢字筆順與日本字形", "l": "N5", "d": "和台灣寫法不同的地方", "g": "書寫與漢字"}, {"id": "P4-4", "s": false, "t": "標點與排版", "l": "N5", "d": "、。「」、直書與橫書", "g": "書寫與漢字"}, {"id": "P4-5", "s": false, "t": "羅馬字與日文輸入法", "l": "入門", "d": "し＝shi／si、ん 打 nn、小字的輸入", "g": "書寫與漢字"}, {"id": "P4-6", "s": false, "t": "人名與地名讀法", "l": "N4", "d": "常見姓氏、地名，讀法不固定", "g": "書寫與漢字"}];
+const AREA={G:'文法',C:'日常溝通',V:'單字主題',P:'發音與文字'};
+const DESC={G:'助詞、動詞變化、句型與易混淆比較',C:'禮貌程度、口語縮約、應答與情境會話',V:'生活主題、詞性、漢字陷阱與相近詞',P:'假名、發音規則、重音與書寫'};
+const SEEN={'G2-4':['今天',4],'G2-6':['昨天',3],'G11-2':['3 天前',2],'C2-1':['5 天前',1],'G3-3':['26 天前',2],'G7-4':['31 天前',1],'V1-2':['18 天前',1],'P1-1':['40 天前',5]};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+const ja=s=>`<span lang="ja">${s.replace(/([一-龯々]+)\[(.+?)\]/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/\{(.+?)\}/g,'<mark>$1</mark>').replace(/ /g,'')}</span>`;
+const row=t=>{const s=SEEN[t.id];const c=`<span class="t">${t.t}</span><span class="m">${t.l}</span><span class="g">${t.d}</span><span class="m">${s?`${s[0]}看過`:t.s?'':'待撰寫'}</span>`;
+ return `<li>${t.s||s?`<a class="row" href="#/t/G2-4">${c}</a>`:`<div class="row todo">${c}</div>`}</li>`};
+let area='G',lv='全部',furi=true,cover=false,flip=false;
+const levels=['全部','N5','N4','N3'];
+const inLv=(t,l)=>{if(l==='全部')return true;if(t.l==='入門')return l==='N5';const n=t.l.match(/\d/g).map(Number),x=+l[1];return x<=Math.max(...n)&&x>=Math.min(...n)};
+const seg=(name,arr,cur)=>`<div role="group" aria-label="${name}" class="seg">${arr.map(a=>`<button type="button" data-${name==='級別'?'lv':'x'}="${a}" aria-pressed="${a===cur}">${a}</button>`).join('')}</div>`;
+const by=i=>T.find(t=>t.id===i);
+const EX=[['存在的位置','人或東西在哪裡，搭配 <span lang="ja">ある／いる</span>。',[['机[つくえ]の 上[うえ]{に} 本[ほん]があります。','書桌上有書。'],['猫[ねこ]は 部屋[へや]{に}います。','貓在房間裡。']]],
+['時間點','事情發生的時刻。「今天、明天、每天」這類詞不加<span lang="ja">に</span>。',[['7時[しちじ]{に} 起[お]きます。','七點起床。']]],
+['目的地','移動後到達的地方。',[['来週[らいしゅう]、日本[にほん]{に} 行[い]きます。','下週去日本。']]],
+['動作的對象','動作給了誰、朝向誰。',[['友達[ともだち]{に} プレゼントをあげます。','送禮物給朋友。']]],
+['頻率','在多長的時間裡做幾次。',[['1週間[いっしゅうかん]{に} 2回[にかい]、日本語[にほんご]を 勉強[べんきょう]します。','一週學兩次日文。']]],
+['變化的結果','變成什麼。',[['医者[いしゃ]{に}なります。','成為醫生。']]]];
+const fixRuby=s=>s.replace(/(\d+[一-龯]+)\[(.+?)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const J=s=>ja(fixRuby(s));
+const W=[['誘う','さそう','⓪','他動1','邀請；引發','散歩[さんぽ]に {誘[さそ]う}','邀去散步','N4'],['春','はる','①','名','春天，春季','{春[はる]}になると 花[はな]が 咲[さ]く','一到春天，花就開了','N5'],['咳','せき','②','名','咳嗽','{咳[せき]}が 出[で]る','咳嗽','N3'],['車椅子','くるまいす','③','名','輪椅','{車椅子[くるまいす]}を 押[お]す','推輪椅','N3'],['解ける','とける','②','自動2','鬆了；（情緒等）紓解；解開','靴[くつ]のひもが {解[と]け}た','鞋帶開了','N3'],['アルバム','アルバム','⓪','名','相簿，紀念冊','卒業[そつぎょう]{アルバム}','畢業紀念冊','N3']];
+const P={
+home:()=>['首頁',`<h1 tabindex="-1">今天想查什麼？</h1>
+<div class="today"><div><p class="big num">24 張單字卡等你複習</p><p class="muted num">到期 14 張，新字 10 個，約 6 分鐘</p></div><a class="btn primary" href="#/review">開始複習</a></div>
+<h2>依主題瀏覽</h2><div class="areas">${Object.keys(AREA).map(k=>`<a href="#/topics/${k}"><strong>${AREA[k]}</strong><span class="muted small">${DESC[k]}</span><br><span class="small num">${T.filter(t=>t.id[0]===k).length} 個主題</span></a>`).join('')}</div>
+<div class="cols"><section><h2>最近看過</h2><ul class="rows">${['G2-4','G2-6','G11-2','C2-1'].map(i=>row(by(i))).join('')}</ul></section>
+<section><h2>很久沒看</h2><ul class="rows">${['P1-1','G7-4','G3-3','V1-2'].map(i=>row(by(i))).join('')}</ul></section></div>`],
+topics:()=>{const L=T.filter(t=>t.id[0]===area&&inLv(t,lv)),g=[...new Set(L.map(t=>t.g))];
+return[AREA[area],`<h1 tabindex="-1">${AREA[area]}</h1><p class="muted">${DESC[area]}</p>
+<div class="tools"><div><span class="lab">級別</span>${seg('級別',levels,lv)}</div><p class="num muted" id="cnt">${L.length} 個主題</p></div>
+<div class="jump"><label class="lab" for="jp">跳到段落</label><select id="jp"><option value="">選擇段落</option>${g.map((x,i)=>`<option value="g${i}">${x}</option>`).join('')}</select></div>
+<div class="browse"><nav class="side" aria-label="主題分類">${Object.keys(AREA).map(k=>`<a href="#/topics/${k}" ${k===area?'aria-current="page"':''}><span>${AREA[k]}</span><span class="num muted">${T.filter(t=>t.id[0]===k).length}</span></a>`).join('')}
+<div class="subs" style="margin-block-start:1.5rem"><p class="small muted">本區段落</p>${g.map((x,i)=>`<a href="#g${i}" data-jump="g${i}">${x}</a>`).join('')}</div></nav>
+<div>${g.map((x,i)=>`<section class="grp" id="g${i}" tabindex="-1"><h2>${x}</h2><ul class="rows">${L.filter(t=>t.g===x).map(row).join('')}</ul></section>`).join('')}</div></div>`]},
+topic:()=>['助詞 に',`<div class="topic"><article class="${furi?'':'nofuri'}">
+<p class="small"><a class="tap" href="#/topics/G">文法</a>› 助詞</p>
+<h1 tabindex="-1"><span lang="ja">に</span></h1>
+<p class="lead">標出動作或狀態落在哪一點：位置、時間、目的地或對象。</p>
+<p class="small muted num">N5，今天第 4 次查看，上次是昨天</p>
+<div class="stickytools"><label class="switch"><input type="checkbox" id="furi" ${furi?'checked':''}>顯示假名</label><label class="switch"><input type="checkbox" id="cov" ${cover?'checked':''}>遮住中譯</label></div>
+<div class="jump"><label class="lab" for="jp">跳到段落</label><select id="jp"><option value="">選擇段落</option>${['接續','用法','台灣人常見錯誤','相似主題比較','來源與校對'].map((x,i)=>`<option value="s${i+1}">${x}</option>`).join('')}</select></div>
+<section id="s1" tabindex="-1"><h2>接續</h2><p class="ja"><span lang="ja">名詞 ＋ <mark>に</mark></span></p></section>
+<section id="s2" tabindex="-1"><h2>用法</h2>${EX.map((u,i)=>`<div class="use"><h3>${i+1}. ${u[0]}</h3><p>${u[1]}</p>${u[2].map(e=>`<div class="ex"><p class="ja">${J(e[0])}</p>${cover?`<button type="button" class="cover" data-a="${e[1]}">顯示中譯</button>`:`<p>${e[1]}</p>`}</div>`).join('')}</div>`).join('')}</section>
+<section id="s3" tabindex="-1"><h2>台灣人常見錯誤</h2><div class="ex"><p class="bad"><b>✕ 錯</b><span class="ja">${J('図書館[としょかん]に 勉強[べんきょう]します。')}</span></p><p class="good"><b>○ 對</b><span class="ja">${J('図書館[としょかん]{で} 勉強[べんきょう]します。')}</span></p><p>在某處「做事」用<span lang="ja">で</span>，「存在」才用<span lang="ja">に</span>。中文都說「在」，所以容易混用。</p></div></section>
+<section id="s4" tabindex="-1"><h2>相似主題比較</h2><div class="tw" tabindex="0" role="region" aria-label="に、で、へ 比較表"><table><thead><tr><th scope="col">助詞</th><th scope="col">重點</th><th scope="col">例子</th></tr></thead><tbody><tr><th scope="row" lang="ja">に</th><td>到達的點、存在的位置</td><td>${J('学校[がっこう]に 着[つ]く')}</td></tr><tr><th scope="row" lang="ja">で</th><td>動作進行的場所</td><td>${J('学校[がっこう]で 遊[あそ]ぶ')}</td></tr><tr><th scope="row" lang="ja">へ</th><td>移動的方向</td><td>${J('学校[がっこう]へ 向[む]かう')}</td></tr></tbody></table></div></section>
+<section id="s5" tabindex="-1"><h2>來源與校對</h2><p class="small muted">狀態：草稿，尚未對照來源。內容有誤時，可直接修改這個主題的 Markdown 檔。</p></section>
+</article><aside><nav aria-label="本頁內容"><h2 style="font-size:1rem">本頁內容</h2><div class="side" style="position:static">${['接續','用法','台灣人常見錯誤','相似主題比較','來源與校對'].map((x,i)=>`<a href="#s${i+1}" data-jump="s${i+1}">${x}</a>`).join('')}</div></nav>
+<h2 style="font-size:1rem;margin-block-start:2rem">相關主題</h2><ul class="small">${['G11-2','G2-6','G2-5','G1-5'].map(i=>`<li ><a class="tap" href="#/t/G2-4">${by(i).t}</a></li>`).join('')}</ul></aside></div>`],
+vocab:()=>{const L=W.filter(w=>lv==='全部'||w[7]===lv);return['單字',`<h1 tabindex="-1">單字</h1><p class="muted num">N5–N3 共 3,513 個單字</p>
+<div class="tools"><div><span class="lab">級別</span>${seg('級別',levels,lv)}</div><div><label class="lab" for="pos">詞性</label><select id="pos" style="min-block-size:2.75rem;border:1px solid var(--border-control);border-radius:.5rem;background:var(--bg-surface);padding-inline:.75rem"><option>全部詞性</option><option>名詞</option><option>自動詞</option><option>他動詞</option><option>形容詞</option></select></div></div>
+<ul class="rows">${L.map(w=>`<li class="v"><div><p class="w" lang="ja">${w[0]}</p><p class="small"><span lang="ja">${w[1]}</span> ${w[2]}</p></div><div class="d"><p><strong>${w[4]}</strong> <span class="lv">${w[3]}，${w[7]}</span></p><p style="margin-block-start:.25rem;font-size:1.125rem;line-height:1.9">${J(w[5])}</p><p class="small muted">${w[6]}</p></div><div class="act"><button type="button" class="ib" aria-label="播放 ${w[0]} 的發音">${ic('snd')}</button><button type="button" class="ib" data-add="${w[0]}" aria-pressed="false" aria-label="將 ${w[0]} 加入我的單字">${ic('plus')}</button></div></li>`).join('')}</ul>
+<p class="small muted" style="margin-block-start:2rem">單字資料：<a href="https://github.com/5mdld/anki-jlpt-decks">egg rolls JLPT 牌組</a>，CC BY-NC 4.0，版本 26.12.22_2</p>`]},
+review:()=>['複習',`<div class="rev"><h1 tabindex="-1" class="sr">單字複習</h1><div class="revtop"><p class="num"><strong>第 9 張</strong>，共 24 張</p><button class="btn" type="button">復原上一張</button></div><progress max="24" value="8" aria-label="複習進度">8 / 24</progress>
+<div class="card"><p class="w" lang="ja">誘う</p><p class="ja" style="margin-block-start:.75rem">${flip?J('散歩[さんぽ]に {誘[さそ]う}'):'<span lang="ja">散歩に<mark>誘う</mark></span>'}</p>
+${flip?`<div class="back" id="ans" tabindex="-1"><p style="font-size:1.25rem"><span lang="ja">さそう</span> ⓪</p><p class="def">邀請；引發</p><p class="muted small">他動詞，第一類</p><p style="margin-block:.75rem">邀去散步</p><button type="button" class="btn">${ic('snd')}播放發音</button></div>`:''}</div>
+<div class="dock">${flip?`<div class="rate" role="group" aria-label="記得多少">${[['重來','10 分鐘'],['困難','2 天'],['良好','5 天'],['簡單','12 天']].map(r=>`<button type="button" class="btn" data-rate>${r[0]}<small class="num">${r[1]}</small></button>`).join('')}</div>`:'<button type="button" class="btn primary full" id="flip">顯示答案</button>'}
+<p class="small muted keys" style="margin-block-start:.75rem;text-align:center">${flip?'<kbd>1</kbd> 到 <kbd>4</kbd> 評分':'<kbd>空白鍵</kbd> 顯示答案'}</p></div></div>`],
+log:()=>['紀錄',`<h1 tabindex="-1">紀錄</h1><div class="cols" style="margin-block-start:1.5rem"><section><h2>查看過的主題</h2><ul class="rows">${Object.keys(SEEN).map(i=>row(by(i))).join('')}</ul></section>
+<section class="stack"><div><h2>單字複習</h2><div class="tw" tabindex="0" role="region" aria-label="未來七天的複習量"><table style="min-inline-size:0"><thead><tr><th scope="col">日期</th><th scope="col">到期卡片</th></tr></thead><tbody class="num"><tr><td>今天</td><td>14 張</td></tr><tr><td>明天</td><td>21 張</td></tr><tr><td>12 月 25 日</td><td>17 張</td></tr></tbody></table></div><p class="muted small num" style="margin-block-start:.75rem">近 30 天答對率 87%</p></div>
+<div><h2>備份</h2><p>紀錄只存在這個瀏覽器。清除網站資料前，先匯出備份。</p><p class="muted small num">上次匯出：9 天前</p><p style="display:flex;flex-wrap:wrap;gap:.75rem;margin-block-start:1rem"><button class="btn" type="button">匯出備份</button><button class="btn" type="button">匯入備份</button></p></div>
+<div><h2>清除資料</h2><button class="btn" type="button" id="clr" style="margin-block-start:.75rem;color:var(--danger-text)">清除複習進度…</button></div></section></div>`],
+search:q=>{const L=T.filter(t=>(t.t+t.d).toLowerCase().includes(q.toLowerCase()));return['搜尋：'+q,`<h1 tabindex="-1">「<bdi></bdi>」的搜尋結果</h1><p class="muted num">${L.length} 個主題</p>${L.length?`<ul class="rows">${L.map(row).join('')}</ul>`:`<div class="state" style="margin-block-start:1.5rem"><h2>找不到符合的主題</h2><p>試試較短的關鍵字，或用假名、中文說明搜尋。</p><button class="btn" type="button" id="clearq">清除搜尋</button></div>`}`]},
+states:()=>['各種狀態',`<h1 tabindex="-1">各種狀態</h1><p class="muted">這一頁只供看設計，不會出現在網站上。</p><div class="cols" style="margin-block-start:1.5rem">
+<div class="state"><h2>第一次下載單字</h2><p>正在下載 N5–N3 單字。完成後不用再下載。</p><progress max="100" value="62" aria-label="下載進度">62%</progress><p class="num small muted">4.2 MB，共 6.8 MB</p></div>
+<div class="state"><h2>無法下載單字</h2><p>檢查網路連線後再試一次。主題內容不受影響，可以照常閱讀。</p><button class="btn primary">重新下載</button></div>
+<div class="state"><h2>有新版單字</h2><p class="num">新增 234 字，移除 103 字。已移除的字會保留你的複習進度。</p><button class="btn primary">更新單字</button><button class="btn">查看變更</button></div>
+<div class="state"><h2>今天複習完了</h2><p class="num">完成 24 張，答對 21 張。明天有 21 張到期。</p><a class="btn" href="#/topics/G">瀏覽主題</a></div>
+<div class="state"><h2>還沒有查看紀錄</h2><p>看過的主題會列在這裡，方便你回頭複習。</p><a class="btn" href="#/topics/G">瀏覽主題</a></div>
+<div class="state"><h2>無法播放發音</h2><p>這個發音還沒存到本機，需要連上網路才能播放。</p><button class="btn">重新播放</button></div></div>`]};
+const NAV=[['#/','首頁','home'],['#/topics','主題','book'],['#/vocab','單字','word'],['#/review','複習','cards'],['#/log','紀錄','clock']];
+function render(focus){const h=decodeURI(location.hash||'#/');let k='home',arg;
+ if(h.startsWith('#/topics')){k='topics';area=h.split('/')[2]||area}else if(h.startsWith('#/t/'))k='topic';else if(h.startsWith('#/search/')){k='search';arg=h.slice(9)}else if(h!=='#/')k=h.slice(2);
+ if(!P[k])return;const[t,b]=P[k](arg);$('#main').innerHTML=b;document.title=t+'｜日文百科';if(arg)$('h1 bdi').textContent=arg;
+ const cur=k==='topic'?'topics':k;$('nav.main').innerHTML=NAV.map(n=>`<a href="${n[0]}" ${(n[0].slice(2)||'home')===cur?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('');
+ if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#/')){flip=false;render(true)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.jump){e.preventDefault();const x=$('#'+d.jump);x.scrollIntoView();x.focus({preventScroll:true})}
+ if(b.className==='skip'){e.preventDefault();$('#main').focus()}
+ if(d.lv){lv=d.lv;render();$(`[data-lv="${lv}"]`).focus();$('#live').textContent='已套用級別：'+lv}
+ if(d.a){const p=document.createElement('p');p.tabIndex=-1;p.textContent=d.a;b.replaceWith(p);p.focus()}
+ if(d.add){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.innerHTML=ic(on?'ok':'plus');$('#live').textContent=on?`已將 ${d.add} 加入我的單字`:`已從我的單字移除 ${d.add}`}
+ if(b.id==='flip')doFlip();if('rate'in d){flip=false;render();$('#flip').focus()}
+ if(b.id==='clr')$('#dlg').showModal();if('close'in d)$('#dlg').close();
+ if(b.id==='clearq'){$('#q').value='';location.hash='#/topics'}
+ if(b.id==='theme'){const r=document.documentElement,k=r.dataset.theme==='dark';r.dataset.theme=k?'light':'dark';b.textContent=k?'切換深色':'切換淺色'}});
+function doFlip(){flip=true;render();$('#ans').focus({preventScroll:true})}
+document.addEventListener('change',e=>{if(e.target.id==='jp'&&e.target.value){const x=$('#'+e.target.value);x.scrollIntoView();x.focus({preventScroll:true})}if(e.target.id==='furi'){furi=e.target.checked;$('article').classList.toggle('nofuri',!furi)}if(e.target.id==='cov'){cover=e.target.checked;render();$('#cov').focus()}});
+document.addEventListener('keydown',e=>{if(!$('.rev')||e.target.closest('input,select,dialog'))return;if(e.key===' '&&!flip&&!e.target.closest('button,a')){e.preventDefault();doFlip()}else if(flip&&'1234'.includes(e.key)){flip=false;render();$('#flip').focus()}});
+$('form.search').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(q)location.hash='#/search/'+encodeURI(q)});
+render();
+</script>
+</body></html>
