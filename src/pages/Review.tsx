@@ -37,7 +37,7 @@ function Session() {
     if (!queue.items.length) {
       const today = await db.reviews.where('ts').aboveOrEqual(dayStart(Date.now())).toArray()
       const st = makeStats(await db.cards.toArray(), [], Date.now())
-      setSum({ n: today.length, ok: today.filter((r) => r.rating > 1).length, tomorrow: st.forecast[1].n })
+      setSum({ n: today.length, ok: today.filter((r) => r.rating > 1).length, tomorrow: st.forecast[0].n + st.forecast[1].n }) // 今天延後的也算進明天
     }
     setSettings(s); setQ(queue); setNext(null); shown.current = Date.now()
   }, [])

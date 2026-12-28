@@ -121,3 +121,64 @@ test('備份可以完整還原；壞檔不會動到資料', async () => {
   await expect(restoreBackup({ ...b, visits: [{ id: 1, topicId: 'a', ts: 1 }, { id: 1, topicId: 'a', ts: 1 }] }, d)).rejects.toThrow()
   expect(await d.cards.count()).toBe(b.cards.length)
 })
+
+const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime()
+/** 複習一張穩定度 2.31 的卡，回傳新的穩定度 */
+const grow = (from: number, to: number) => preview({ word: words[0], dir: 'r', card: card(0, { stability: 2.31, last_review: from, due: from + DAY }) }, 90, to)[3].stability
+test('FSRS 的天數也以凌晨 4 點換日', () => {
+  const nextDay = grow(at(20, 12), at(21, 12)), sameDay = grow(at(20, 12), at(20, 13))
+  expect(nextDay).toBeGreaterThan(sameDay)
+  expect(grow(at(20, 21, 10), at(21, 7, 30))).toBe(nextDay) // 前一晚到隔天一早
+  expect(grow(at(20, 21, 10), at(21, 4, 0))).toBe(nextDay)
+  expect(grow(at(20, 7, 30), at(20, 21))).toBe(sameDay) // 同一天早晚
+  expect(grow(at(20, 21), at(21, 3, 59))).toBe(sameDay) // 熬夜仍算前一天
+})
+test('下次時間從實際複習的時刻起算，學習中是幾分鐘後', () => {
+  const now = at(21, 7, 30), p = preview({ word: words[0], dir: 'r', card: null }, 90, now)
+  expect(p[1].due - now).toBe(MIN); expect(p[3].due - now).toBe(10 * MIN)
+  expect((p[4].due - now) % DAY).toBe(0); expect(p[4].due - now).toBe(p[4].scheduled_days * DAY)
+  expect(p[3].last_review).toBe(now)
+})
+const both = { ...DEFAULTS, reverse: true, newPerDay: 0 }
+const pcard = (i: number, o: Partial<Card> = {}) => card(i, { id: `w${i}:p`, dir: 'p', ...o })
+const ids = (q: ReturnType<typeof build>) => q.items.map((x) => `${x.word.id}:${x.dir}`)
+const seen = (c: Card, prev: Card | null = c): Review => ({ id: 1, cardId: c.id, ts: NOW, rating: 3, ms: 1, prev })
+test('同一個字的兩個方向不在同一天出現', () => {
+  // 都到期：只出現較容易忘的，另一張不算進今天
+  expect(build({ settings: both, cards: [card(0, { stability: 50 }), pcard(0, { stability: 2 }), card(1)] })).toMatchObject({ due: 2 })
+  expect(ids(build({ settings: both, cards: [card(0, { stability: 50 }), pcard(0, { stability: 2 })] }))).toEqual(['w0:p'])
+  // 今天複習過其中一張，另一張延到隔天
+  const cards = [card(0, { due: NOW + 9 * DAY }), pcard(0)]
+  expect(ids(build({ settings: both, cards, today: [seen(card(0))] }))).toEqual([])
+  expect(ids(build({ settings: both, cards, now: NOW + DAY }))).toEqual(['w0:p'])
+  // 一張正在學習時，另一張先不出現；學習中的卡片不受影響
+  expect(ids(build({ settings: both, cards: [card(0, { state: 3, due: NOW }), pcard(0)] }))).toEqual(['w0:r'])
+  expect(ids(build({ settings: both, cards: [card(0, { state: 3, due: NOW })], today: [seen(card(0))] }))).toEqual(['w0:r'])
+})
+test('日→中 剛學會的當天不出現 中→日，隔天才出現', () => {
+  const settings = { ...both, newPerDay: 5 }, cards = [card(0, { due: NOW + 9 * DAY })]
+  expect(ids(build({ settings, cards, today: [seen(cards[0], null)] }))).not.toContain('w0:p')
+  expect(ids(build({ settings, cards, now: NOW + DAY }))[0]).toBe('w0:p')
+  expect(ids(build({ settings, cards: [card(0)] }))).not.toContain('w0:p') // 今天還要複習 日→中
+})
+test('開啟中→日，連續 40 天沒有同日重複，兩個方向都學得到', async () => {
+  await saveSettings({ reverse: true }, d)
+  for (let day = 0; day < 40; day++) {
+    let t = addDays(NOW, day)
+    const dirs = new Map<string, string>()
+    for (let n = 0; ; n++) {
+      const [item] = (await loadQueue(t, d)).items
+      if (!item) break
+      expect(dirs.get(item.word.id) ?? item.dir).toBe(item.dir)
+      dirs.set(item.word.id, item.dir)
+      const g = n % 9 === 0 ? 1 : 3
+      await answer(item, g, preview(item, 90, t)[g], 1, t, d)
+      t += MIN / 2
+      if (n > 400) throw new Error('複習沒有結束')
+    }
+  }
+  const all = await d.cards.toArray()
+  expect(all.filter((c) => c.dir === 'p').length).toBeGreaterThan(50)
+  // 沒有卡片一直被另一個方向擠掉
+  expect(all.filter((c) => c.due < addDays(NOW, 36))).toEqual([])
+}, 60_000)

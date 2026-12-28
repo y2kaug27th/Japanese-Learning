@@ -12,6 +12,12 @@ export function addDays(start: number, n: number) {
   const d = new Date(start); d.setDate(d.getDate() + n); return d.getTime()
 }
 
+/**
+ * ts-fsrs 用 UTC 日期算隔了幾天，台灣會變成早上 8 點換日。
+ * 交給它之前先平移，讓 UTC 午夜對應本地凌晨 4 點。
+ */
+const toFsrs = (ts: number) => ts - new Date(ts).getTimezoneOffset() * 60_000 - 4 * 3_600_000
+
 const schedulers = new Map<number, ReturnType<typeof fsrs>>()
 function scheduler(retention: number) {
   let s = schedulers.get(retention)
@@ -36,8 +42,12 @@ export function buildQueue({ words, cards, mine, today, settings, now }: QueueIn
   const isLearning = (c: Card) => c.state === State.Learning || c.state === State.Relearning
   const learning = active.filter((c) => isLearning(c) && c.due < end).sort((a, b) => a.due - b.due)
   // 最容易忘的先出現
-  const review = active.filter((c) => c.state === State.Review && c.due < end)
-    .map((c) => ({ c, r: sch.retrievability(c as never, now) })).sort((a, b) => a.r - b.r).map((x) => x.c)
+  const today4 = toFsrs(dayStart(now))
+  const dueReview = active.filter((c) => c.state === State.Review && c.due < end)
+    .map((c) => ({ c, r: sch.retrievability({ ...c, last_review: toFsrs(dayStart(c.last_review)) } as never, today4) })).sort((a, b) => a.r - b.r).map((x) => x.c)
+  // 同一個字一天只出現一個方向，另一張留到隔天，免得剛看過答案影響評分
+  const busy = new Set([...today.map((r) => r.cardId.slice(0, -2)), ...learning.map((c) => c.wordId)])
+  const review = dueReview.filter((c) => !busy.has(c.wordId) && busy.add(c.wordId))
 
   const freshDone = today.filter((r) => r.prev === null).length
   const reviewedToday = new Set(today.filter((r) => r.prev?.state === State.Review).map((r) => r.cardId))
@@ -58,8 +68,8 @@ export function buildQueue({ words, cards, mine, today, settings, now }: QueueIn
       if (fresh.length >= room) break
       const r = has.get(word.id + ':r'), p = has.get(word.id + ':p')
       if (isNew(r)) fresh.push({ word, dir: 'r', card: null })
-      // 日→中 已經學會，才開始同一個字的 中→日
-      else if (settings.reverse && r?.state === State.Review && !r.suspended && isNew(p)) fresh.push({ word, dir: 'p', card: null })
+      // 日→中 已經學會，才開始同一個字的 中→日；當天看過 日→中 就等隔天
+      else if (settings.reverse && !busy.has(word.id) && r?.state === State.Review && !r.suspended && isNew(p)) fresh.push({ word, dir: 'p', card: null })
     }
   }
   const item = (card: Card): Item => ({ word: byId.get(card.wordId)!, dir: card.dir, card })
@@ -79,14 +89,15 @@ export async function loadQueue(now = Date.now(), d = db): Promise<Queue> {
 
 /** 四種評分各自的下一個狀態，索引 1–4 */
 export function preview(item: Item, retention: number, now: number): Record<Grade, Card> {
-  const base = item.card ?? createEmptyCard(now)
-  const r = scheduler(retention).repeat(base as never, now)
+  const at = toFsrs(now), { card } = item
+  const base = card ? { ...card, due: toFsrs(card.due), last_review: toFsrs(card.last_review) } : createEmptyCard(at)
+  const r = scheduler(retention).repeat(base as never, at)
   const out = {} as Record<Grade, Card>
   for (const g of [1, 2, 3, 4] as Grade[]) {
     const c = r[g].card
     out[g] = {
       id: `${item.word.id}:${item.dir}`, wordId: item.word.id, dir: item.dir,
-      due: +c.due, stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps,
+      due: now + (+c.due - at), stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps,
       lapses: c.lapses, learning_steps: c.learning_steps, state: c.state, last_review: now,
     }
   }
